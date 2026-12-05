@@ -1,0 +1,108 @@
+/* ゲームログはいずれ内容に応じて強調表示したい */
+#recordsAndConf {
+    display: block;
+}
+
+#scrollPane {
+    overflow-y: auto;
+    max-height: min(68vh, 640px);
+    width: 100%;
+    border-top: 1px solid var(--border);
+}
+
+/* 座標表示スタイル切り替えチェックボックス */
+#directionCheckbox > input {
+    accent-color: var(--moss);
+}
+
+#directionCheckbox {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 11px;
+}
+/* ムーブ履歴の表示 */
+
+table.records {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.records caption {
+    padding: 12px 5px;
+    color: var(--ink);
+    font: 700 15px/1.2 var(--display);
+    text-align: left;
+}
+
+col#numCol {
+    width: 10%;
+}
+
+col#pieceCol {
+    width: 10%;
+}
+
+col#movesCol {
+    width: 80%;
+}
+
+.records thead {
+    border-bottom: black solid 1px;
+}
+
+.records td {
+    padding: 7px 5px;
+    border-bottom: 1px solid rgba(201, 193, 178, .6);
+}
+
+.records td:nth-child(+ 1) {
+    text-align: right;
+}
+
+tr.record.selected {
+    background-color: #dce3d5;
+}
+
+.pieceMark.red {
+    border: gray solid 1px;
+    background-color: var(--redSideColor);
+    border-radius: 50%;
+    height: 12px;
+    width: 12px;
+}
+
+.pieceMark.white {
+    border: black solid 1px;
+    background-color: var(--whiteSideColor);
+    border-radius: 50%;
+    height: 12px;
+    width: 12px;
+}
+
+.record:nth-child(2n + 1) {
+    background-color: rgba(255, 255, 255, .32);
+}
+
+.record:nth-child(2) {
+    background-color: transparent;
+}
+
+.record-select {
+    width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+
+.record-select:hover {
+    background: var(--paper-light);
+}

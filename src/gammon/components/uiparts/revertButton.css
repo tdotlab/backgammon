@@ -1,0 +1,12 @@
+#revertButton {
+    font-size: var(--pieceSize);
+}
+
+#revertButton:after {
+    content: '↺';
+    color: white;
+}
+
+#revertButton[mode='redo']:after {
+    color: black;
+}
