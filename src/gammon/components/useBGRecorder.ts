@@ -50,7 +50,12 @@ export function useBGRecorder(conf: BGRecorderHookProps): BGRecorder {
     })
     // マッチの状態管理のみを行う
     const { matchState, matchStateListener, resetMatchState } =
-        useMatchState(initialMatchState)
+        useMatchState({
+            stakeConf: gameConf,
+            matchLength,
+            matchScore,
+            isCrawford,
+        })
 
     // マッチの記録を行う
     const { matchRecord, matchRecorder } = useMatchRecorder<BGState>(

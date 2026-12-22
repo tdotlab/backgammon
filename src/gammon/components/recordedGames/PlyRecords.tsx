@@ -1,4 +1,4 @@
-import { ChangeEvent, createRef, useEffect, useState } from 'react'
+import { ChangeEvent, useEffect, useRef, useState } from 'react'
 import { PlyRecordEoG } from 'tsgammon-core/records/PlyRecord'
 import { PlyStateRecord } from 'tsgammon-core/records/PlyStateRecord'
 import { formatPlyRecord } from 'tsgammon-core/records/utils/formatPlyRecord'
@@ -45,18 +45,30 @@ export function PlyRecords<T>(props: PlyRecordsProps<T>) {
     const [direction, setDirection] = useState(defaultDirection)
 
     // フォーカスの自動移動: refが指定された要素にフォーカスする
-    const ref = createRef<HTMLButtonElement>()
+    const ref = useRef<HTMLButtonElement>(null)
+    const paneRef = useRef<HTMLDivElement>(null)
 
     // refは、selected番目の要素か、それがなければ最下段の要素
     function genRef(index: number) {
         return index === (selected ?? plyStates.length) ? { ref } : {}
     }
 
+    // Scroll the list itself, not with scrollIntoView(): that also scrolls the
+    // page, which pushes the board off a phone screen as the game goes on.
     useEffect(() => {
-        if (ref?.current?.scrollIntoView) {
-            ref.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+        const pane = paneRef.current
+        const row = ref.current
+        if (!pane || !row) {
+            return
         }
-    })
+        const paneRect = pane.getBoundingClientRect()
+        const rowRect = row.getBoundingClientRect()
+        if (rowRect.bottom > paneRect.bottom) {
+            pane.scrollTop += rowRect.bottom - paneRect.bottom
+        } else if (rowRect.top < paneRect.top) {
+            pane.scrollTop -= paneRect.top - rowRect.top
+        }
+    }, [plyStates.length, selected])
 
     function switchDirection(event: ChangeEvent<HTMLInputElement>) {
         setDirection(
@@ -75,7 +87,7 @@ export function PlyRecords<T>(props: PlyRecordsProps<T>) {
                 />
                 <label htmlFor="fixed-index">Fixed index</label>
             </div>
-            <div id={'scrollPane'}>
+            <div id={'scrollPane'} ref={paneRef}>
                 <table className={'records'}>
                     <caption>
                         {`${playersConf.red.name}: ${matchScore.redScore} ${playersConf.white.name}: ${matchScore.whiteScore}`}

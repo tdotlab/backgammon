@@ -65,3 +65,12 @@
         --diceSize: 39px;
     }
 }
+
+/* On a laptop-height window, shrink the board so all of it shows at once.
+   Above the board stand about 250px of headers; it is 18 pieces tall. */
+@media (min-width: 696px) and (max-height: 930px) {
+    :root {
+        --pieceSize: clamp(22px, calc((100vh - 268px) / 18), 36px);
+        --diceSize: calc(var(--pieceSize) * 1.08);
+    }
+}

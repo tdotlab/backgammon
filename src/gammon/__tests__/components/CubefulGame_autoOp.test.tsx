@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { render, waitFor } from '@testing-library/react'
 import { unmountComponentAtNode } from 'react-dom'
 import { act } from 'react-dom/test-utils'
 import { standardConf } from 'tsgammon-core'
@@ -65,10 +65,12 @@ describe('CubeGameBoard(with autoOp)', () => {
         await act(() => BoardOp.clickRightDice())
 
         // Redのプレイが終わり、Whiteのキューブアクション待ち
-        expect(isWhite(bgState.cbState)).toBeTruthy()
-        expect(bgState.cbState.tag).toEqual('CBAction')
-        expect(bgState.sgState.tag).toEqual('SGToRoll')
-        expect(isWhite(bgState.sgState)).toBeTruthy()
+        await waitFor(() => {
+            expect(isWhite(bgState.cbState)).toBeTruthy()
+            expect(bgState.cbState.tag).toEqual('CBAction')
+            expect(bgState.sgState.tag).toEqual('SGToRoll')
+            expect(isWhite(bgState.sgState)).toBeTruthy()
+        })
     })
 
     test('lets whiteAutoPlayer do cubeAction', async () => {
@@ -115,12 +117,14 @@ describe('CubeGameBoard(with autoOp)', () => {
         await act(BoardOp.clickRightDice)
 
         // Whiteはキューブアクション、ロール、チェッカープレイまで済ませた
-        expect(autoOperators?.cb?.operateWhiteCubeAction).toBeCalled()
-        expect(onRoll).toBeCalled()
-        expect(bgState.cbState.tag).toEqual('CBAction')
-        expect(isRed(bgState.cbState)).toBeTruthy()
-        expect(bgState.sgState.tag).toEqual('SGToRoll')
-        expect(isRed(bgState.sgState)).toBeTruthy()
+        await waitFor(() => {
+            expect(autoOperators?.cb?.operateWhiteCubeAction).toBeCalled()
+            expect(onRoll).toBeCalled()
+            expect(bgState.cbState.tag).toEqual('CBAction')
+            expect(isRed(bgState.cbState)).toBeTruthy()
+            expect(bgState.sgState.tag).toEqual('SGToRoll')
+            expect(isRed(bgState.sgState)).toBeTruthy()
+        })
     })
     test('lets whiteAutoPlayer do checkerPlay', async () => {
         const { props, bgState } = setup({
@@ -145,10 +149,12 @@ describe('CubeGameBoard(with autoOp)', () => {
         await act(BoardOp.clickRightDice)
 
         // Whiteはチェッカープレイを完了して、Redの手番
-        expect(bgState.cbState.tag).toEqual('CBAction')
-        expect(isRed(bgState.cbState)).toBeTruthy()
-        expect(bgState.sgState.tag).toEqual('SGToRoll')
-        expect(isRed(bgState.sgState)).toBeTruthy()
+        await waitFor(() => {
+            expect(bgState.cbState.tag).toEqual('CBAction')
+            expect(isRed(bgState.cbState)).toBeTruthy()
+            expect(bgState.sgState.tag).toEqual('SGToRoll')
+            expect(isRed(bgState.sgState)).toBeTruthy()
+        })
     })
 
     test('lets redAutoPlayer do cubeAction', async () => {
@@ -182,11 +188,13 @@ describe('CubeGameBoard(with autoOp)', () => {
         await act(BoardOp.clickRightDice)
         await act(BoardOp.clickLeftDice)
         // Redはロールして、チェッカープレイも完了した
-        expect(next.autoOperators.cb.operateRedCubeAction).toBeCalled()
-        expect(bgState.cbState.tag).toEqual('CBAction')
-        expect(isWhite(bgState.cbState)).toBeTruthy()
-        expect(bgState.sgState.tag).toEqual('SGToRoll')
-        expect(isWhite(bgState.sgState)).toBeTruthy()
+        await waitFor(() => {
+            expect(next.autoOperators.cb.operateRedCubeAction).toBeCalled()
+            expect(bgState.cbState.tag).toEqual('CBAction')
+            expect(isWhite(bgState.cbState)).toBeTruthy()
+            expect(bgState.sgState.tag).toEqual('SGToRoll')
+            expect(isWhite(bgState.sgState)).toBeTruthy()
+        })
     })
 
     test('lets redAutoPlayer do roll', async () => {
@@ -205,10 +213,12 @@ describe('CubeGameBoard(with autoOp)', () => {
         await act(BoardOp.clickLeftDice)
 
         // Redのプレイが完了した
-        expect(bgState.cbState.tag).toEqual('CBAction')
-        expect(isWhite(bgState.cbState)).toBeTruthy()
-        expect(bgState.sgState.tag).toEqual('SGToRoll')
-        expect(isWhite(bgState.sgState)).toBeTruthy()
+        await waitFor(() => {
+            expect(bgState.cbState.tag).toEqual('CBAction')
+            expect(isWhite(bgState.cbState)).toBeTruthy()
+            expect(bgState.sgState.tag).toEqual('SGToRoll')
+            expect(isWhite(bgState.sgState)).toBeTruthy()
+        })
     })
 })
 
