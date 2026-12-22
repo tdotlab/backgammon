@@ -29,6 +29,7 @@ import {
 } from 'tsgammon-core/dispatchers/utils/GameSetup'
 import { decodePositionID } from 'tsgammon-core/utils/decodePositionID'
 import { formatBoard } from 'tsgammon-core/utils/formatBoard'
+import { isPlayablePositionID } from '../utils/isPlayablePositionID'
 import { BoardEventHandlers } from '../boards/Board'
 import { Cubeless } from './Cubeless'
 
@@ -318,6 +319,7 @@ export function BGMain(props: BGMainProps) {
                             <Button
                                 id="startBGMatch"
                                 className="button-primary"
+                                disabled={!state.position.isValid}
                                 onClick={() => startGame(state, 'custom')}
                             >
                                 Start custom match
@@ -563,9 +565,11 @@ export function BGMain(props: BGMainProps) {
                     id="reset_score"
                     role="reset"
                     onClick={() => {
+                        const newScore = { redScore: 0, whiteScore: 0 }
                         setState({
                             ...state,
-                            score: { redScore: 0, whiteScore: 0 },
+                            score: newScore,
+                            isCrawford: isCrawford(matchLen, newScore),
                         })
                     }}
                 >
@@ -597,23 +601,24 @@ export function BGMain(props: BGMainProps) {
                         }
                         onChange={() => {
                             const matchLen = matchChoiceSet[value].len
+                            const newScore =
+                                matchLen === 0
+                                    ? state.score
+                                    : {
+                                          redScore: Math.min(
+                                              state.score.redScore,
+                                              matchLen - 1
+                                          ),
+                                          whiteScore: Math.min(
+                                              state.score.whiteScore,
+                                              matchLen - 1
+                                          ),
+                                      }
                             const nextState: BGMainConfState = {
                                 ...state,
                                 selected: value,
-                                score:
-                                    matchLen === 0
-                                        ? state.score
-                                        : {
-                                              redScore: Math.min(
-                                                  state.score.redScore,
-                                                  matchLen - 1
-                                              ),
-                                              whiteScore: Math.min(
-                                                  state.score.whiteScore,
-                                                  matchLen - 1
-                                              ),
-                                          },
-                                isCrawford: isCrawford(matchLen, state.score),
+                                score: newScore,
+                                isCrawford: isCrawford(matchLen, newScore),
                             }
                             setState(nextState)
                         }}
@@ -720,8 +725,9 @@ export function BGMain(props: BGMainProps) {
     }
 
     function positionConf(state: BGMainConfState) {
-        const text = state.position.positionID
-            ? formatBoard(decodePositionID(state.position.positionID), true).join('\n')
+        const { positionID, isValid } = state.position
+        const text = positionID && isValid
+            ? formatBoard(decodePositionID(positionID), true).join('\n')
             : ''
         return (
             <Fragment>
@@ -732,12 +738,15 @@ export function BGMain(props: BGMainProps) {
                         type="field"
                         value={state.position.positionID}
                         onChange={(position) => {
+                            const nextID = position.target.value.trim()
                             setState({
                                 ...state,
                                 position: {
                                     ...state.position,
-                                    positionID: position.target.value,
-                                    isValid: true,
+                                    positionID: nextID,
+                                    isValid:
+                                        nextID === '' ||
+                                        isPlayablePositionID(nextID),
                                 },
                             })
                         }}
@@ -751,6 +760,7 @@ export function BGMain(props: BGMainProps) {
                                 position: {
                                     ...state.position,
                                     positionID: '',
+                                    isValid: true,
                                 },
                             })
                         }}
@@ -758,7 +768,13 @@ export function BGMain(props: BGMainProps) {
                         reset
                     </Button>
                     <div id="confPositionID">
-                        {state.position.positionID && (
+                        {positionID && !isValid && (
+                            <p role="status">
+                                That is not a complete PositionID yet, so there
+                                is no board to start from.
+                            </p>
+                        )}
+                        {positionID && isValid && (
                             <Fragment>
                                 <div id="textBoard">
                                     X to Play:
